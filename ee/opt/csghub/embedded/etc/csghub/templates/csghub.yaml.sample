@@ -248,6 +248,7 @@ csghub:
 # aigateway:
   # enable: true
   # port: 8094
+  # internal_url: ""                ## Internal AI Gateway URL; empty derives from the local port
   # moderation_bypass_sensitive_check: true
   # responses_id_secret: ""        ## Secret for aigateway response ID generation
   # enable_llm_log: false          ## Enable LLM logging; also starts the llmlog service
@@ -289,7 +290,7 @@ csghub:
   #   region: ""                       ## Service region identifier
   #   endpoint: ""                     ## Custom endpoint URL for the moderation service
   #   enable_ssl: true                 ## Whether to enable SSL/TLS for secure connections
-  #   check_chain: ["ac_automaton","mutable_ac_automaton","aliyun_green"]   # Sensitive check chain
+  #   check_chain: ["mutable_ac_automaton"]   # Sensitive check chain
   #   stream_check_mode: "async"              ## Stream check mode (async/sync)
   #   async_buffer_max_chars: 50              ## Max characters for async buffer
   #   maxContentLength: 2000                  ## Max content length for sensitive check

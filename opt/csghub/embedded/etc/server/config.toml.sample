@@ -152,7 +152,7 @@ port = {{ $actPort }}
 {{- if gt (len $userParts) 1 }}
     {{- $userPort = index $userParts 1 }}
 {{- else }}
-    {{- $actPort = "8088" }}
+    {{- $userPort = "8088" }}
 {{- end }}
 
 [user]
@@ -220,6 +220,7 @@ host = {{ printf "%s://%s" $moderationUrl.Scheme $moderationHost | quote }}
 port = {{ $moderationPort }}
 
 {{- $sensitive := .moderation.sensitive_check }}
+{{- $checkChain := $sensitive.check_chain | default (list "mutable_ac_automaton") }}
 
 [sensitive_check]
 enable = true
@@ -228,6 +229,7 @@ access_key_secret = {{ $sensitive.access_key_secret | quote }}
 region = {{ $sensitive.region | quote }}
 endpoint = {{ $sensitive.endpoint | quote }}
 enable_ssl = {{ $sensitive.enable_ssl }}
+check_chain = [{{- range $i, $v := $checkChain }}{{if $i}}, {{end}}{{$v | quote}}{{- end }}]
 prompt_max_chunks = {{ $sensitive.prompt_max_chunks | default 3 }}
 {{- end }}
 {{- $workflow := .server.workflow }}
@@ -310,12 +312,14 @@ metric_keys = [{{ range $i, $k := splitList "," $prometheus.metric_keys }}{{ if 
 loki_url = {{ $logcollector.loki_url | quote }}
 
 {{- $aigateway := .aigateway }}
+{{- $aigatewayInternalUrl := $aigateway.internal_url | default (printf "http://127.0.0.1:%v" $aigateway.port) }}
 
 [aigateway]
 port = {{ $aigateway.port }}
+internal_url = {{ $aigatewayInternalUrl | quote }}
 responses_id_secret = {{ $aigateway.responses_id_secret | quote }}
 public_aigateway_url = {{ printf "%s/aigateway/v1" $csghub.url | quote }}
-advertise_addr = "{{ $csghub.host }}:8094"
+advertise_addr = "{{ $csghub.host }}:{{ $aigateway.port }}"
 
 [storagegateway]
 enable_presigned_url_proxy = {{ .server.enable_presigned_url_proxy }}
