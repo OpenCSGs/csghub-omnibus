@@ -9,6 +9,24 @@ csghub:
   external_url: "http://csghub.example.com"
 
 ##########################################################################
+## Service Roles
+## - Optional. When "roles" is set, only the services mapped to those roles
+##   are started, and every service "enable" flag is ignored.
+## - Known roles: consul, patroni, praefect, postgresql, gitaly, minio,
+##   registry, csgship, agentichub.
+##   csgship covers:   agentic, billing, producer, web, worker
+##   agentichub covers: agenticflow, csgbot
+## - Services not covered by any role stay stopped, including redis, nats,
+##   temporal, nginx and the other core services.
+## - Unknown role names are ignored with a warning in the reconfigure log.
+## - The legacy singular key "role" is still accepted, "roles" wins when
+##   both are present.
+##########################################################################
+# roles:
+#   - postgresql
+#   - consul
+
+##########################################################################
 ## Nginx Proxy Configuration
 ##########################################################################
 # nginx:
