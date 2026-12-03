@@ -98,6 +98,8 @@ bootstrap:
   {{- end }}
 
 {{- $postgresql := .patroni.postgresql }}
+{{- $pgListenAddr := $postgresql.listen_addresses | default .patroni.listen }}
+{{- $pgListen := printf "%s:5432" $pgListenAddr | toYaml | trim }}
 postgresql:
   {{- $auth := $postgresql.authentication }}
   authentication:
@@ -113,7 +115,7 @@ postgresql:
   bin_dir: /opt/csghub/embedded/sv/postgresql/bin
   data_dir: {{ $postgresql.data_dir }}
   connect_address: {{ printf "%s:5432" .patroni.listen }}
-  listen: {{ printf "%s:5432" .patroni.listen }}
+  listen: {{ $pgListen }}
   pgpass: {{ $postgresql.pgpass }}
   parameters:
     password_encryption: scram-sha-256
