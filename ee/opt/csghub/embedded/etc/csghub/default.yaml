@@ -738,6 +738,8 @@ patroni:
     recovery_min_apply_delay: "0"      ## Minimum replication delay
 
   ## Virtual IP Management
+  ## The container must be started with NET_ADMIN (and host networking when the
+  ## VIP lives on the host network). interface is the NIC inside the container.
   callback:
     enable: false                      ## Enable VIP callback
     virtual_ip: "127.0.0.1"            ## Virtual IP address
