@@ -15,28 +15,100 @@ INF={{ .patroni.callback.interface | default "eth0" }}
 {{- end }}
 
 function usage() {
-    echo "Usage: $0 <on_start|on_stop|on_role_change> <ROLE> <SCOPE>";
-    exit 1;
+    echo "Usage: $0 <on_start|on_stop|on_role_change> <ROLE> <SCOPE>"
+    exit 1
 }
 
-echo "$(date "+%Y-%m-%d %H:%M:%S %z") This is patroni callback $OPERATION $ROLE $SCOPE"
+function log() {
+    echo "$(date "+%Y-%m-%d %H:%M:%S %z") $*"
+}
 
+# Patroni 4.x reports the leader role as "primary"; 3.x used "master".
+# A standby cluster leader also owns the VIP.
+function is_leader() {
+    [[ $ROLE == 'primary' || $ROLE == 'master' || $ROLE == 'standby_leader' ]]
+}
+
+# Patroni runs callbacks as its own user (postgres), which cannot change
+# addresses. Use root directly, or non-interactive sudo when available.
+function run_privileged() {
+    if [ "$(id -u)" -eq 0 ]; then
+        "$@"
+    elif command -v sudo >/dev/null 2>&1; then
+        sudo -n "$@"
+    else
+        log "ERROR: '$1' requires root privileges but sudo is not available"
+        return 1
+    fi
+}
+
+function ip_bin() {
+    command -v ip || true
+}
+
+function vip_present() {
+    local ip_cmd
+    ip_cmd=$(ip_bin)
+    [ -n "$ip_cmd" ] && "$ip_cmd" -o addr show dev "$INF" 2>/dev/null | grep -q "inet ${VIP}/${PREFIX} "
+}
+
+function vip_add() {
+    local ip_cmd
+    ip_cmd=$(ip_bin)
+    if [ -z "$ip_cmd" ]; then
+        log "ERROR: ip command not found, install iproute2"
+        return 1
+    fi
+    if vip_present; then
+        return 0
+    fi
+    run_privileged "$ip_cmd" addr add "${VIP}/${PREFIX}" brd "${BRD}" dev "$INF" label "${INF}:1" || return 1
+    if command -v arping >/dev/null 2>&1; then
+        run_privileged "$(command -v arping)" -q -A -c 1 -I "$INF" "$VIP" || true
+    fi
+}
+
+function vip_del() {
+    local ip_cmd
+    ip_cmd=$(ip_bin)
+    if [ -z "$ip_cmd" ] || ! vip_present; then
+        return 0
+    fi
+    run_privileged "$ip_cmd" addr del "${VIP}/${PREFIX}" dev "$INF" label "${INF}:1"
+}
+
+log "This is patroni callback $OPERATION $ROLE $SCOPE"
+
+RC=0
 case $OPERATION in
     on_stop)
-        sudo ip addr del ${VIP}/${PREFIX} dev ${INF} label ${INF}:1
-        echo "$(date "+%Y-%m-%d %H:%M:%S %z") VIP ${VIP} removed"
+        if vip_del; then
+            log "VIP ${VIP} removed"
+        else
+            log "ERROR: failed to remove VIP ${VIP}"
+            RC=1
+        fi
         ;;
     on_start | on_restart | on_role_change)
-        if [[ $ROLE == 'master' || $ROLE == 'standby_leader' ]]; then
-            sudo ip addr add ${VIP}/${PREFIX} brd ${BRD} dev ${INF} label ${INF}:1
-            sudo arping -q -A -c 1 -I ${INF} ${VIP}
-            echo "$(date "+%Y-%m-%d %H:%M:%S %z") VIP ${VIP} added"
+        if is_leader; then
+            if vip_add; then
+                log "VIP ${VIP} added"
+            else
+                log "ERROR: failed to add VIP ${VIP}"
+                RC=1
+            fi
         else
-            sudo ip addr del ${VIP}/${PREFIX} dev ${INF} label ${INF}:1
-            echo "$(date "+%Y-%m-%d %H:%M:%S %z") VIP ${VIP} removed"
+            if vip_del; then
+                log "VIP ${VIP} removed"
+            else
+                log "ERROR: failed to remove VIP ${VIP}"
+                RC=1
+            fi
         fi
         ;;
     *)
         usage
         ;;
 esac
+
+exit $RC

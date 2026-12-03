@@ -63,6 +63,9 @@ if grep -q -i -E 'ubuntu|debian' /etc/os-release; then
         $SPECIFIC \
         libstdc++6 \
         netcat-openbsd \
+        iproute2 \
+        iputils-arping \
+        sudo \
         libgd3 \
         libxslt1.1 \
         libpq-dev \
@@ -83,6 +86,9 @@ else
         icu
         readline
         nmap-ncat
+        iproute
+        iputils
+        sudo
         apr-util
         $GEOIP
         gd
@@ -104,4 +110,15 @@ else
 
     ln -s /usr/lib64/libcurl.so.4 /usr/lib64/libcurl-gnutls.so.4 || true
     rm -rf /var/cache/yum /tmp/* /var/tmp/* /var/log/*
+fi
+
+# Patroni runs its callbacks as the postgres user, which needs to add and
+# remove the VIP. Allow only those commands, without prompting.
+if [[ -d /etc/sudoers.d ]]; then
+    cat > /etc/sudoers.d/csghub-patroni <<'EOF'
+Defaults:postgres !requiretty
+postgres ALL=(root) NOPASSWD: /usr/sbin/ip, /sbin/ip, /bin/ip, /usr/bin/arping, /usr/sbin/arping
+EOF
+    chmod 0440 /etc/sudoers.d/csghub-patroni
+    visudo -cf /etc/sudoers.d/csghub-patroni >/dev/null
 fi
