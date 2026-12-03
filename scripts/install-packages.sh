@@ -112,13 +112,15 @@ else
     rm -rf /var/cache/yum /tmp/* /var/tmp/* /var/log/*
 fi
 
-# Patroni runs its callbacks as the postgres user, which needs to add and
-# remove the VIP. Allow only those commands, without prompting.
-if [[ -d /etc/sudoers.d ]]; then
-    cat > /etc/sudoers.d/csghub-patroni <<'EOF'
+if [[ "$EDITION" == "ee" ]]; then
+    # Patroni runs its callbacks as the postgres user, which needs to add and
+    # remove the VIP. Allow only those commands, without prompting.
+    if [[ -d /etc/sudoers.d ]]; then
+        cat > /etc/sudoers.d/csghub-patroni <<'EOF'
 Defaults:postgres !requiretty
 postgres ALL=(root) NOPASSWD: /usr/sbin/ip, /sbin/ip, /bin/ip, /usr/bin/arping, /usr/sbin/arping
 EOF
-    chmod 0440 /etc/sudoers.d/csghub-patroni
-    visudo -cf /etc/sudoers.d/csghub-patroni >/dev/null
+        chmod 0440 /etc/sudoers.d/csghub-patroni
+        visudo -cf /etc/sudoers.d/csghub-patroni >/dev/null
+    fi
 fi

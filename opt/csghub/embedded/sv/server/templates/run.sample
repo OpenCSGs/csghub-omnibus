@@ -15,7 +15,7 @@ readonly SERVER_BIN=/opt/csghub/embedded/bin/csghub-server
 CONFIG_ARG=""
 [ -f "{{ $configFile }}" ] && CONFIG_ARG="--config={{ $configFile }}"
 
-{{ if or .postgresql.enable .patroni.enable }}
+{{ if or .postgresql.enable (and (has . "patroni") .patroni.enable) }}
 # Wait for PostgreSQL
 echo "Waiting for PostgreSQL to become ready..."
 while ! /opt/csghub/embedded/sv/postgresql/bin/pg_isready -q; do sleep 2; done

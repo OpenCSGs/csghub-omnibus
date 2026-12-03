@@ -8,7 +8,7 @@ set -e
 
 readonly ENV_DIR=/opt/csghub/service/casdoor/env
 
-{{ if or .postgresql.enable .patroni.enable }}
+{{ if or .postgresql.enable (and (has . "patroni") .patroni.enable) }}
 # Wait for PostgreSQL
 echo "Waiting for PostgreSQL to become ready..."
 while ! /opt/csghub/embedded/sv/postgresql/bin/pg_isready -q; do sleep 2; done
