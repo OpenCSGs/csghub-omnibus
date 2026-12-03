@@ -3,10 +3,10 @@
       {
         "name": "toolbox",
         "description": "Containerized tooling for system operations",
-        "version": "1.4.5",
+        "version": "1.4.6",
         "environments": {
           "OS_RELEASE": "ubuntu:22.04",
-          "TOOLBOX_VERSION": "1.4.5",
+          "TOOLBOX_VERSION": "1.4.6",
           "KUBECTL_VERSION": "v1.33.0",
           "DNSMASQ_VERSION": "2.91"
         }
