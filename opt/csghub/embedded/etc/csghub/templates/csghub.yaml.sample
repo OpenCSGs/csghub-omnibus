@@ -12,7 +12,7 @@ csghub:
 ## Service Roles
 ## - Optional. When "roles" is set, only the services mapped to those roles
 ##   are started, and every service "enable" flag is ignored.
-## - Known roles: consul, patroni, praefect, postgresql, gitaly, minio,
+## - Known roles: consul, postgresql, gitaly, minio,
 ##   registry, csgship, agentichub.
 ##   csgship covers:   agentic, billing, producer, web, worker
 ##   agentichub covers: agenticflow, csgbot

@@ -90,7 +90,7 @@ Due to the complexity of CSGHub configuration, starting CSGHub is divided into t
       - consul
     ```
 
-    When `roles` is set, only the services mapped to those roles run and every service `enable` flag is ignored. Known roles are `consul`, `patroni`, `praefect`, `postgresql`, `gitaly`, `minio`, `registry`, `csgship` (agentic, billing, producer, web, worker) and `agentichub` (agenticflow, csgbot). Services not covered by any role stay stopped, including redis, nats, temporal and nginx, and unknown role names are ignored with a warning. The legacy singular key `role` is still accepted, and `roles` wins when both are present.
+    When `roles` is set, only the services mapped to those roles run and every service `enable` flag is ignored. Known roles are `consul`, `patroni` (EE only), `praefect` (EE only), `postgresql`, `gitaly`, `minio`, `registry`, `csgship` (agentic, billing, producer, web, worker) and `agentichub` (agenticflow, csgbot). Services not covered by any role stay stopped, including redis, nats, temporal and nginx, and unknown role names are ignored with a warning. The legacy singular key `role` is still accepted, and `roles` wins when both are present.
 
 ### Service Management
 

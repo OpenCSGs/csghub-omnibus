@@ -256,7 +256,7 @@ otlp_endpoint = {{ $instrumentation.otlp_endpoint | quote }}
 
 [git]
 operation_timeout = {{ $git.operation_timeout }}
-{{- if .praefect.enable }}
+{{- if and (has . "praefect") .praefect.enable }}
 check_file_size_enabled = false
 {{- else }}
 check_file_size_enabled = {{ $git.check_file_size_enabled }}
