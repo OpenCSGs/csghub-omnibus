@@ -699,7 +699,7 @@ csghub:
   # scope: "postgresql-ha"         ## Cluster name/identifier
   # namespace: "/service"          ## DCS namespace path
   # name: "patroni-01"             ## Unique node identifier
-  # listen: "10.0.0.5"             ## Listen address
+  # listen: "10.0.0.5"             ## Node address advertised to peers; also the default bind address
 
   ## Logging Settings
   ## Level options: DEBUG, INFO, WARN, ERROR
@@ -729,6 +729,10 @@ csghub:
     #   postgres: ""     ## PostgreSQL superuser password
     #   replicator: ""   ## Replication user password
     #   rewinder: ""     ## Rewind user password
+
+    ## PostgreSQL bind addresses, comma-separated. Defaults to listen.
+    ## Use "*" for VIP access; listed addresses must exist on the node at startup.
+    # listen_addresses: "*"
 
     ## PostgreSQL Parameters
     # parameters:
