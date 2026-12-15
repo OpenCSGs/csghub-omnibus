@@ -8,17 +8,19 @@
 -- (synced from csghub-charts scripts/casdoor/1796392134_add_extra_redirect_urls.sql)
 --
 
+SET exit_on_error = on;
+
 SELECT now() as "Execute Timestamp";
 
 SELECT pg_catalog.set_config('search_path', 'public', false);
 
-SET session.extra_redirect_urls = '[{{ range $i, $u := $extraRedirectURLs }}{{ if $i }},{{ end }}"{{ $u }}"{{ end }}]';
+SET session.extra_redirect_urls = {{ $extraRedirectURLs | toJson | replace "'" "''" | squote }};
 
 DO $$
 DECLARE
-    -- The list is rendered by csghub-ctl; single quotes around the JSON array are stripped.
+    -- csghub-ctl renders the list as an escaped JSON string literal (quotes and backslashes included).
     extra_urls jsonb := coalesce(
-        nullif(replace(coalesce(current_setting('session.extra_redirect_urls', true), ''), '''', ''), '')::jsonb,
+        nullif(coalesce(current_setting('session.extra_redirect_urls', true), ''), '')::jsonb,
         '[]'::jsonb
     );
     current_uris text;
