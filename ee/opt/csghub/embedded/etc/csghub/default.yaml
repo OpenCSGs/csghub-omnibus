@@ -177,6 +177,17 @@ server:
     endpoint: ""                                 ## XNet service endpoint
     api_key: ""                                  ## Authentication key for XNet
 
+  ## CSGDrive Settings
+  csgdrive:
+    enabled: false                               ## Enable CSGDrive integration
+    iam_endpoint: "https://drive-iam.example.com"    ## CSGDrive IAM endpoint
+    s3_endpoint: "https://drive.example.com"     ## CSGDrive S3 endpoint
+    region: "us-east-1"                          ## CSGDrive S3 region
+    sts_duration_seconds: 43200                  ## STS credential lifetime in seconds (900..129600)
+    refresh_before_seconds: 300                  ## Refresh credentials this long before expiry
+    mount_capacity_bytes: 1073741824             ## Default mount capacity in bytes (1 GiB)
+    max_upload_bytes: 104857600                  ## Max single upload size in bytes (100 MiB)
+
 ##########################################################################
 ## Mirror Repository Service Configuration
 ## - Handles repository mirroring operations
@@ -915,6 +926,10 @@ casdoor:
   listen: "127.0.0.1:8000"
   data: "/var/opt/csghub/casdoor"
   force_language: "en"                ## Casdoor UI language, e.g. en or zh
+
+  ## Extra OAuth redirect URLs appended to the CSGHub application
+  extra_redirect_urls: []             ## Services next to CSGHub (e.g. Subsidy) sign in via the same Casdoor app
+    # - "http://subsidy.example.com/api/v1/casdoor/callback"
 
   ## Authentication Settings
   auth:
