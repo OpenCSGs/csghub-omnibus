@@ -685,6 +685,10 @@ csghub:
   # data: "/var/opt/csghub/casdoor"
   # force_language: "en"            ## Casdoor UI language, e.g. en or zh
 
+  ## Extra OAuth redirect URLs appended to the CSGHub application
+  # extra_redirect_urls: []         ## Services next to CSGHub (e.g. Subsidy) sign in via the same Casdoor app
+    # - "http://subsidy.example.com/api/v1/casdoor/callback"
+
   ## Authentication Settings
   # auth:
   #   username: "admin"

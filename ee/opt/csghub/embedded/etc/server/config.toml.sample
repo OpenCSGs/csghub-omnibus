@@ -349,6 +349,18 @@ port = {{ $csgbot.port }}
 endpoint = {{ $xnet.endpoint | default (printf "%s/xnet" $csghub.url) | quote }}
 api_key = {{ $xnet.api_key | default (deriveToken)| quote }}
 
+{{- $csgdrive := .server.csgdrive | default dict }}
+
+[csgdrive]
+enabled = {{ $csgdrive.enabled | default false }}
+iam_endpoint = {{ $csgdrive.iam_endpoint | default "https://drive-iam.example.com" | quote }}
+s3_endpoint = {{ $csgdrive.s3_endpoint | default "https://drive.example.com" | quote }}
+region = {{ $csgdrive.region | default "us-east-1" | quote }}
+sts_duration_seconds = {{ $csgdrive.sts_duration_seconds | default 43200 }}
+refresh_before_seconds = {{ $csgdrive.refresh_before_seconds | default 300 }}
+mount_capacity_bytes = {{ $csgdrive.mount_capacity_bytes | default 1073741824 }}
+max_upload_bytes = {{ $csgdrive.max_upload_bytes | default 104857600 }}
+
 {{- $aigateway := .aigateway }}
 {{- $aigatewayInternalUrl := $aigateway.internal_url | default (printf "http://127.0.0.1:%v" $aigateway.port) }}
 
