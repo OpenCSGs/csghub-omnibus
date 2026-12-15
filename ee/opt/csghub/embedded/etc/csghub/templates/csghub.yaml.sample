@@ -191,17 +191,6 @@ csghub:
     # endpoint: "http://csghub.example.com/xnet"    ## XNet service endpoint
     # api_key: ""                                   ## Authentication key for XNet
 
-  ## CSGDrive Settings
-  # csgdrive:
-    # enabled: false                               ## Enable CSGDrive integration
-    # iam_endpoint: "https://drive-iam.example.com"    ## CSGDrive IAM endpoint
-    # s3_endpoint: "https://drive.example.com"     ## CSGDrive S3 endpoint
-    # region: "us-east-1"                          ## CSGDrive S3 region
-    # sts_duration_seconds: 43200                  ## STS credential lifetime in seconds (900..129600)
-    # refresh_before_seconds: 300                  ## Refresh credentials this long before expiry
-    # mount_capacity_bytes: 1073741824             ## Default mount capacity in bytes (1 GiB)
-    # max_upload_bytes: 104857600                  ## Max single upload size in bytes (100 MiB)
-
 ##########################################################################
 ## Mirror Repository Service Configuration
 ## - Handles repository mirroring operations
